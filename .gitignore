@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+sync.db
+manuals.db
+manuals/
+backups/
