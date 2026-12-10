@@ -25,7 +25,7 @@ from pathlib import Path
 import bcrypt
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 # ---------------------------------------------------------------- 配置
 
@@ -43,6 +43,14 @@ SYNC_TABLES = ("customers", "records", "parts")
 
 app = FastAPI(title="荡骑机车工作室云同步后端", version="1.0.0")
 scheduler = BackgroundScheduler(timezone="UTC")
+
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc: HTTPException):
+    # 契约里的错误体是 {"error": "<code>"}，不是 FastAPI 默认的 {"detail": ...}
+    if isinstance(exc.detail, str):
+        return JSONResponse(status_code=exc.status_code, content={"error": exc.detail})
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
 # ---------------------------------------------------------------- 工具
